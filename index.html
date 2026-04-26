@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You — from Akash</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --blush: #e8c5b0;
+    --rose: #c17d6a;
+    --deep: #2a1f1a;
+    --muted: #7a5e55;
+    --ink: #3d2b24;
+    --white: #fffcf8;
+    --glow: rgba(193,125,106,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem 7rem;
+    position: relative;
+  }
+
+  .petal-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .petal {
+    position: absolute;
+    border-radius: 50% 0 50% 0;
+    background: var(--blush);
+    opacity: 0;
+    animation: drift linear infinite;
+  }
+
+  @keyframes drift {
+    0%   { transform: translateY(-5%) rotate(0deg);    opacity: 0; }
+    8%   { opacity: 0.18; }
+    92%  { opacity: 0.10; }
+    100% { transform: translateY(108vh) rotate(380deg); opacity: 0; }
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 2.2rem;
+    animation: fadeUp 1s ease both;
+  }
+
+  .hero-title {
+    font-size: clamp(2.8rem, 8vw, 6.2rem);
+    font-weight: 300;
+    line-height: 1.08;
+    color: var(--deep);
+    animation: fadeUp 1s ease 0.18s both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--rose);
+  }
+
+  .hero-letter {
+    margin-top: 2.5rem;
+    max-width: 520px;
+    font-size: 1.08rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.95;
+    text-align: center;
+    animation: fadeUp 1s ease 0.35s both;
+  }
+
+  .hero-letter strong {
+    color: var(--rose);
+    font-weight: 400;
+  }
+
+  .hero-sig {
+    margin-top: 2.2rem;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--rose);
+    animation: fadeUp 1s ease 0.5s both;
+  }
+
+  .scroll-line {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeUp 1s ease 0.8s both;
+  }
+
+  .scroll-line span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.52rem;
+    letter-spacing: 0.25em;
+    color: var(--blush);
+    text-transform: uppercase;
+  }
+
+  .scroll-line::after {
+    content: '';
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--rose), transparent);
+    display: block;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 1.8rem;
+  }
+
+  .chapter {
+    padding: 5rem 0 1rem;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+  }
+
+  .chapter.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .chapter-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .chapter-tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--blush), transparent);
+  }
+
+  .chapter-title {
+    font-size: clamp(1.7rem, 4vw, 2.6rem);
+    font-weight: 300;
+    color: var(--deep);
+    margin-bottom: 2.8rem;
+    line-height: 1.18;
+  }
+
+  .chapter-title em {
+    font-style: italic;
+    color: var(--rose);
+  }
+
+  /* QUESTION BLOCK */
+  .q-block {
+    margin-bottom: 2.2rem;
+    background: var(--white);
+    border: 1px solid rgba(232,197,176,0.6);
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(42,31,26,0.04);
+    transition: box-shadow 0.3s;
+  }
+
+  .q-block:hover {
+    box-shadow: 0 4px 28px rgba(193,125,106,0.13);
+  }
+
+  .q-top {
+    padding: 1.6rem 1.8rem 1.2rem;
+    border-bottom: 1px solid rgba(232,197,176,0.45);
+  }
+
+  .q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.56rem;
+    letter-spacing: 0.18em;
+    color: var(--rose);
+    margin-bottom: 0.5rem;
+  }
+
+  .q-text {
+    font-size: 1.12rem;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.72;
+  }
+
+  .q-hint {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  /* INLINE ANSWER */
+  .q-answer {
+    background: transparent;
+  }
+
+  .answer-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.52rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blush);
+    padding: 0.9rem 1.8rem 0;
+  }
+
+  .q-answer textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0.45rem 1.8rem 1.3rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    line-height: 1.85;
+    resize: none;
+    outline: none;
+    min-height: 76px;
+    transition: background 0.2s;
+    display: block;
+  }
+
+  .q-answer textarea:focus {
+    background: rgba(232,197,176,0.07);
+  }
+
+  .q-answer textarea::placeholder {
+    color: var(--blush);
+    font-style: italic;
+  }
+
+  /* DIVIDER */
+  .divider {
+    text-align: center;
+    padding: 2.5rem 0;
+    color: var(--blush);
+    font-size: 1rem;
+    letter-spacing: 0.6rem;
+  }
+
+  /* SEND SECTION */
+  .send-section {
+    padding: 5rem 0 8rem;
+  }
+
+  .send-box {
+    background: var(--white);
+    border: 1px solid rgba(232,197,176,0.7);
+    border-radius: 3px;
+    padding: 2.4rem;
+    box-shadow: 0 8px 48px rgba(42,31,26,0.06);
+  }
+
+  .send-intro {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.9;
+    font-style: italic;
+    margin-bottom: 2rem;
+    border-left: 2px solid var(--blush);
+    padding-left: 1.2rem;
+  }
+
+  .send-intro strong {
+    color: var(--rose);
+    font-style: normal;
+  }
+
+  .step {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--rose);
+    background: rgba(193,125,106,0.1);
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-text {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .step-text strong {
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 1.8rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.8rem;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+    border: 1px solid;
+    text-decoration: none;
+    background: none;
+  }
+
+  .btn-copy {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: white;
+  }
+
+  .btn-copy:hover {
+    background: var(--deep);
+    border-color: var(--deep);
+  }
+
+  .btn-ig {
+    background: transparent;
+    border-color: var(--blush);
+    color: var(--muted);
+  }
+
+  .btn-ig:hover {
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+
+  .toast {
+    margin-top: 1.1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--rose);
+    letter-spacing: 0.12em;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .toast.show { opacity: 1; }
+
+  footer {
+    text-align: center;
+    padding: 2.5rem 2rem;
+    font-style: italic;
+    font-size: 0.88rem;
+    color: var(--blush);
+    border-top: 1px solid rgba(232,197,176,0.3);
+  }
+</style>
+</head>
+<body>
+
+<div class="petal-bg" id="petals"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">from Akash — with genuine curiosity</div>
+
+  <h1 class="hero-title">I want to<br>know <em>you</em>.<br>Really.</h1>
+
+  <p class="hero-letter">
+    Hey. I made this because I realised we've only ever talked through a screen —
+    no calls, never met in person, just texts. And somehow, I still find myself
+    genuinely curious about you. Not in a surface-level way. Like, <strong>actually</strong> curious.<br><br>
+    So here are some questions I'd ask you if I could. Answer as many or as few
+    as you want. There's no wrong answer. I'm not judging — I'm just listening.
+  </p>
+
+  <p class="hero-sig">— Akash</p>
+
+  <div class="scroll-line"><span>keep scrolling</span></div>
+</section>
+
+<div class="container">
+
+  <!-- CHAPTER 1 -->
+  <section class="chapter" id="c1">
+    <div class="chapter-tag">01 &nbsp; the things you love</div>
+    <h2 class="chapter-title">Your <em>favourites</em><br>tell me a lot about you</h2>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 01</div>
+        <div class="q-text">What's the one movie you could rewatch forever — and honestly, what does that say about you?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="01" placeholder="take your time with this one…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 02</div>
+        <div class="q-text">Is there a film that genuinely shifted something in you — the way you see people, life, or yourself?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="02" placeholder="even a small shift counts…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 03</div>
+        <div class="q-text">What's your comfort food? The thing you reach for when nothing else feels right.</div>
+        <div class="q-hint">homemade or ordered — doesn't matter to me</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="03" placeholder="I'm already curious…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 04</div>
+        <div class="q-text">Is there a dish that holds a memory for you — something that tastes like a specific moment, or a specific person?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="04" placeholder="food memories are the best kind…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 05</div>
+        <div class="q-text">If you could only listen to one song on loop for the next 24 hours — what is it right now, this week?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="05" placeholder="I'll probably look it up after…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 06</div>
+        <div class="q-text">Do you have a favourite time of day? What does it actually look and feel like for you?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="06" placeholder="paint the scene a little…"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">· · ·</div>
+
+  <!-- CHAPTER 2 -->
+  <section class="chapter" id="c2">
+    <div class="chapter-tag">02 &nbsp; the parts you rarely share</div>
+    <h2 class="chapter-title">I want to know<br>what's <em>inside</em></h2>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 07</div>
+        <div class="q-text">What's a moment in your life that quietly broke you — and then, quietly, made you stronger? You don't have to share the full story. Even just the feeling is enough.</div>
+        <div class="q-hint">only share what you're okay with sharing</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="07" placeholder="no pressure, no judgment from me…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 08</div>
+        <div class="q-text">Have you ever cried without really knowing why? What was going on around you during that time?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="08" placeholder="I think most of us have been there…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 09</div>
+        <div class="q-text">What does loneliness feel like for you — not just being alone, but actual loneliness? When does it hit the hardest?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="09" placeholder="this one's a big one, take your time…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 10</div>
+        <div class="q-text">Is there something you've always wanted to say out loud — to someone, about something — but never found the right moment?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="10" placeholder="maybe this is that moment…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 11</div>
+        <div class="q-text">What kind of love do you crave most — the kind that feels safe and steady, or the kind that feels electric and uncertain?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="11" placeholder="or maybe somewhere in between?"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 12</div>
+        <div class="q-text">What's one thing about yourself that you're still genuinely trying to figure out?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="12" placeholder="no one fully has themselves figured out, I promise…"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">· · ·</div>
+
+  <!-- CHAPTER 3 -->
+  <section class="chapter" id="c3">
+    <div class="chapter-tag">03 &nbsp; the darker corners</div>
+    <h2 class="chapter-title">I want to see<br>your <em>shadow side</em> too</h2>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 13</div>
+        <div class="q-text">What's the ugliest thought you've had about someone you actually care about? The kind you'd never say out loud.</div>
+        <div class="q-hint">be honest. I'm not here to judge you — not even a little.</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="13" placeholder="everyone has one. no judgment here."></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 14</div>
+        <div class="q-text">Do you have a self-destructive habit — something you know isn't good for you but you can't quite let go of yet?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="14" placeholder="mine exist too, so no judgment from me…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 15</div>
+        <div class="q-text">Have you ever done something you're not proud of just to protect yourself emotionally? What was that like?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="15" placeholder="survival instincts are messy, I get it…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 16</div>
+        <div class="q-text">What's a fear you pretend doesn't exist because admitting it out loud feels too exposed?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="16" placeholder="naming it makes it smaller, sometimes…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 17</div>
+        <div class="q-text">When someone hurts you, do you go cold, go loud, or completely go quiet? And do you know why?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="17" placeholder="I think how we react when hurt says everything…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 18</div>
+        <div class="q-text">Is there a version of yourself you've buried — someone you used to be that you miss, or maybe someone you're a little ashamed of?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="18" placeholder="all our old selves deserve some grace…"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">· · ·</div>
+
+  <!-- CHAPTER 4 -->
+  <section class="chapter" id="c4">
+    <div class="chapter-tag">04 &nbsp; since we've only ever chatted</div>
+    <h2 class="chapter-title">What I can't know<br>through a <em>screen</em></h2>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 19</div>
+        <div class="q-text">What's something about you that texts just don't capture — something I'd only understand if I ever actually heard your voice or saw your face?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="19" placeholder="I wonder about this honestly…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 20</div>
+        <div class="q-text">Do you think you're different in person compared to how you come across when you're typing? In what way?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="20" placeholder="most people are — myself included…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 21</div>
+        <div class="q-text">Has a stranger online ever made you feel genuinely seen or understood? What was that like for you?</div>
+        <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="20" placeholder="most people are — myself included…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 21</div>
+        <div class="q-text">Has a stranger online ever made you feel genuinely seen or understood? What was that like for you?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="21" placeholder="it's a strange and beautiful thing when it happens…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 22</div>
+        <div class="q-text">What would it actually take for you to trust someone you've never met in real life?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="22" placeholder="asking for a friend. (that friend is me.)"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 23</div>
+        <div class="q-text">If we ever did meet someday — what's one thing you'd want me to know before we did?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="23" placeholder="could be anything at all…"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">· · ·</div>
+
+  <!-- CHAPTER 5 -->
+  <section class="chapter" id="c5">
+    <div class="chapter-tag">05 &nbsp; the big things</div>
+    <h2 class="chapter-title">Questions worth<br><em>sitting with</em></h2>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 24</div>
+        <div class="q-text">What does a life well-lived look like to you — not the version you feel like you should want, but the one you actually, quietly do?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="24" placeholder="dream a little here…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 25</div>
+        <div class="q-text">What's the bravest thing you've ever done that almost nobody actually knows about?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="25" placeholder="quiet bravery is still bravery…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 26</div>
+        <div class="q-text">If you could go back to one conversation in your life and say something different — what would you say, and to who?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="26" placeholder="even if it's something small…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 27</div>
+        <div class="q-text">What do you think people consistently get wrong about you — misread, misunderstand, underestimate?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="27" placeholder="I want to get it right…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 28</div>
+        <div class="q-text">What are you most afraid of becoming?</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="28" placeholder="this one always hits different…"></textarea>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-top">
+        <div class="q-num">Q 29</div>
+        <div class="q-text">And last one — what question were you hoping I'd ask, but I didn't? Ask it yourself. Then answer it.</div>
+        <div class="q-hint">this one's my favourite. genuinely.</div>
+      </div>
+      <div class="q-answer">
+        <span class="answer-label">your answer</span>
+        <textarea data-q="29" placeholder="write the question + your answer, both here…"></textarea>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- SEND SECTION -->
+<section class="send-section">
+  <div class="container">
+    <section class="chapter" id="c6">
+      <div class="chapter-tag">send it back to me</div>
+      <h2 class="chapter-title">Now send it<br>back to <em>me</em></h2>
+
+      <div class="send-box">
+        <p class="send-intro">
+          When you're done, just click <strong>"Copy All Answers"</strong> below —
+          it'll package everything you wrote into one clean message.
+          Then open Instagram, find my DM, paste it and send.
+          That's literally it. No email, no form, nothing weird.
+        </p>
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Fill in your answers above — skip anything you don't feel like answering, it's completely fine.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Click <strong>Copy All Answers</strong> — everything you typed gets copied to your clipboard.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Click <strong>Open Instagram DMs</strong>, find <strong>Akash</strong> in your DMs, paste and hit send.</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-copy" onclick="copyAllAnswers()">✦ Copy All Answers</button>
+          <a class="btn btn-ig" href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener">↗ Open Instagram DMs</a>
+        </div>
+
+        <div class="toast" id="toast">✓ Copied — go paste it in my DM now :)</div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<footer>
+  made by Akash — with curiosity, not code &nbsp;·&nbsp; no data stored anywhere, ever
+</footer>
+
+<script>
+  // Floating petals
+  const petalWrap = document.getElementById('petals');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const s = Math.random() * 20 + 8;
+    p.style.cssText = `
+      width:${s}px;
+      height:${s * 1.6}px;
+      left:${Math.random() * 100}%;
+      top:-${s * 2}px;
+      animation-duration:${Math.random() * 14 + 13}s;
+      animation-delay:${Math.random() * 12}s;
+    `;
+    petalWrap.appendChild(p);
+  }
+
+  // Scroll reveal
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.chapter').forEach(c => obs.observe(c));
+
+  // Auto-grow textareas
+  document.querySelectorAll('textarea').forEach(ta => {
+    ta.addEventListener('input', () => {
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 'px';
+    });
+  });
+
+  // Copy all answers
+  function copyAllAnswers() {
+    const areas = document.querySelectorAll('textarea[data-q]');
+    let out = '── My Answers for Akash ──\n\n';
+    let filled = 0;
+
+    areas.forEach(ta => {
+      const val = ta.value.trim();
+      if (val) {
+        out += `Q${ta.dataset.q} → ${val}\n\n`;
+        filled++;
+      }
+    });
+
+    if (filled === 0) {
+      out += "(I haven't filled anything in yet — coming back to this!)";
+    }
+
+    const copy = (text) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    };
+
+    copy(out).then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 4500);
+    });
+  }
+</script>
+</body>
+</html>
+     
